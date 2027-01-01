@@ -1,0 +1,3 @@
+# Project instructions
+
+This is an original, dependency-free, POSIX review starter. Maintain explicit input/scope and fail closed. Do not scan HOME, account config, session history, or credentials; do not add network/telemetry or native hooks. Preserve exact outputs on mandatory context, errors, tests, structured data and code. Use synthetic fixtures only by default. Document actual limitations, run `python -B -m unittest discover -s tests -v`, and distinguish measured bytes from provider token or cost figures. Review all changes for accidental private data and maintain the threat model. Do not weaken safety tests to pass CI.

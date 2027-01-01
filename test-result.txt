@@ -1,0 +1,34 @@
+test_auth (test_view.TestView.test_auth) ... ok
+test_binary (test_view.TestView.test_binary) ... ok
+test_cli (test_view.TestView.test_cli) ... ok
+test_deterministic (test_view.TestView.test_deterministic) ... ok
+test_digest (test_view.TestView.test_digest) ... ok
+test_failure (test_view.TestView.test_failure) ... ok
+test_hardlink_reject (test_view.TestView.test_hardlink_reject) ... ok
+test_input_limit (test_view.TestView.test_input_limit) ... ok
+test_long_canaries (test_view.TestView.test_long_canaries) ... ok
+test_mandatory (test_view.TestView.test_mandatory) ... ok
+test_no_overwrite (test_view.TestView.test_no_overwrite) ... ok
+test_no_store_for_direct (test_view.TestView.test_no_store_for_direct) ... ok
+test_private (test_view.TestView.test_private) ... ok
+test_project_mismatch (test_view.TestView.test_project_mismatch) ... ok
+test_range (test_view.TestView.test_range) ... ok
+test_secret (test_view.TestView.test_secret) ... ok
+test_security (test_view.TestView.test_security) ... ok
+test_short (test_view.TestView.test_short) ... ok
+test_store_mode (test_view.TestView.test_store_mode) ... ok
+test_structured (test_view.TestView.test_structured) ... ok
+test_symlink_dir (test_view.TestView.test_symlink_dir) ... ok
+test_symlink_object (test_view.TestView.test_symlink_object) ... ok
+test_tamper (test_view.TestView.test_tamper) ... ok
+test_traversal (test_view.TestView.test_traversal) ... ok
+test_unknown_class (test_view.TestView.test_unknown_class) ... ok
+test_unknown_kind (test_view.TestView.test_unknown_kind) ... ok
+test_unknown_outcome (test_view.TestView.test_unknown_outcome) ... ok
+test_utf8 (test_view.TestView.test_utf8) ... ok
+test_yaml_code (test_view.TestView.test_yaml_code) ... ok
+
+----------------------------------------------------------------------
+Ran 29 tests in 0.916s
+
+OK

@@ -1,0 +1,10 @@
+{
+  "state": "SYNTHETIC_MECHANISM_PASS",
+  "raw_bytes": 252025,
+  "visible_bytes": 690,
+  "visible_byte_reduction_pct": 99.73,
+  "exact_original": true,
+  "canaries": "2/2",
+  "sha256": "246c15f6331cee7003f22dd44fe6a44380726131c4f35bcea3a219290c2f7c0d",
+  "model_tokens": "NOT_RUN"
+}

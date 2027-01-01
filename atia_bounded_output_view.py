@@ -1,5 +1,5 @@
 """Explicit-input, dependency-free bounded output view. No network, discovery or hooks."""
-import argparse, hashlib, json, os, re, secrets, stat, sys
+import argparse, hashlib, json, os, re, secrets, stat, sys, unicodedata
 from pathlib import PurePosixPath
 MAX_INPUT=1_000_000
 MAX_VIEW=8192
@@ -8,6 +8,21 @@ ID=re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}\Z")
 DIGEST=re.compile(r"[a-f0-9]{64}\Z")
 SENSITIVE=re.compile(r"(?i)(?:\b(?:password|passwd|secret|api[_ -]?key|credential|authorization|access[_ -]?token)\s*[:=]|\bbearer\s+[A-Za-z0-9._-]+|\b(?:sk-|gh[pousr]_)[A-Za-z0-9_-]{12,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|(?:^|[/\\])(?:\.env|auth\.json|\.codex)(?:$|[/\\]))")
 FAIL=re.compile(r"(?i)\b(?:error|fail(?:ed|ure)?|assertion|security|vulnerability|traceback|fatal|panic|denied|unauthorized)\b")
+# Extra conservative visibility guard for Persian logs. This is not a language
+# classifier, success detector, or security boundary. Normalize only the search
+# copy; DIRECT and stored/restored output still use the original bytes.
+FAIL_FA = re.compile(
+    r"(?<!\w)(?:خطا(?:ی|ها|های)?|خطأ|ارور|نا[ \t]*موفق(?:ی)?|شکست(?:ه)?|"
+    r"رد[ \t]+(?:شد(?:ه)?|گردید)|عدم[ \t]+(?:موفقیت|دسترسی)|"
+    r"آسیب[ \t]*پذیری|نا[ \t]*امن|امنیت|ممنوع)(?!\w)"
+)
+_FA_MARKER_MAP = str.maketrans({"ي": "ی", "ى": "ی", "ك": "ک", "\u200c": " ", "\u200d": " "})
+def failure_marker(s):
+    if FAIL.search(s):
+        return True
+    check = unicodedata.normalize("NFKC", s).translate(_FA_MARKER_MAP)
+    check = re.sub(r"[\u064b-\u065f\u0670]", "", check)
+    return bool(FAIL_FA.search(check))
 MARKER=".atia-view-v1"
 class Hold(Exception): pass
 def digest(data): return hashlib.sha256(data).hexdigest()
@@ -101,7 +116,7 @@ def view(raw,kind,classification,authorized,outcome,fd=None):
     if kind not in {"log","structured","code","mandatory-context","security","test","unknown"}:raise Hold("unknown-kind")
     if kind=="unknown":raise Hold("unknown-kind")
     s=parse_text(raw)
-    if kind!="log" or outcome!="success" or structured(s) or FAIL.search(s) or len(raw)<8192:
+    if kind!="log" or outcome!="success" or structured(s) or failure_marker(s) or len(raw)<8192:
         return "DIRECT",raw
     lines=s.splitlines()
     if len(lines)<12 or any(len(x.encode())>1024 for x in lines):return "DIRECT",raw

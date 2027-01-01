@@ -68,4 +68,26 @@ class TestView(unittest.TestCase):
  def test_utf8(self):self.assertEqual(self.runview("سلام\n".encode()),("DIRECT","سلام\n".encode()))
  def test_no_store_for_direct(self):
   self.assertEqual(os.listdir(self.path),[a.MARKER]);self.runview(kind="code");self.assertEqual(os.listdir(self.path),[a.MARKER])
+ def test_persian_error_visibility_even_if_caller_labels_success(self):
+  # Insert into an omitted middle line. DIRECT is acceptable even for
+  # negated/ambiguous markers; preserving evidence is more important.
+  markers=("خطا","ناموفق","شکست","خطای پردازش","رد شد","خطاهای ثبت","خطاى پردازش",
+           "نا‌موفق","شكست","شکست‌خورده","رد‌شد","رد شده","عدم موفقیت","عدم‌دسترسی",
+           "آسیب‌پذیری","امنیت","ناامن","ممنوع","خطأ","خَطا","بدون خطا")
+  for term in markers:
+   with self.subTest(term=term):
+    lines=RAW.splitlines(keepends=True)
+    lines[3000]=("اطلاع "+term+"\n").encode()
+    raw=b"".join(lines)
+    self.assertEqual(self.runview(raw),( "DIRECT",raw))
+    self.assertEqual(self.runview(raw,outcome="failure"),("DIRECT",raw))
+  self.assertEqual(os.listdir(self.path),[a.MARKER])
+ def test_clean_persian_log_retains_exact_retrieval_and_restore(self):
+  raw="".join(f"اطلاع پردازش صفحه انجام شد {i:04d}"+(" نمونه_۴۱۸" if i==418 else "")+"\n" for i in range(1,901)).encode()
+  state,view=self.runview(raw)
+  self.assertEqual(state,"COMPACT")
+  d=json.loads(view)["digest"]
+  self.assertEqual(a.retrieve(self.fd,d,418,418),raw.splitlines(keepends=True)[417])
+  self.assertEqual(a.get(self.fd,d),raw)
+  self.assertEqual(self.runview(raw),(state,view))
 if __name__=="__main__":unittest.main()
